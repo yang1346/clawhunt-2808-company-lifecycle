@@ -1,0 +1,7 @@
+# Keep every shipped byte exactly as delivered: the delivery tree is self-verified by
+# SHA256SUMS (verify_delivery.py), so line-ending translation would make a fresh
+# clone report bogus hash mismatches on Windows.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary

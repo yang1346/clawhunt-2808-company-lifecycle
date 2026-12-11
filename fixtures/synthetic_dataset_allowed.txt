@@ -1,0 +1,1 @@
+fixtures below are synthetic-only and gate-allowed

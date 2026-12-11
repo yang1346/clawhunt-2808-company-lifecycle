@@ -1,0 +1,82 @@
+{
+  "name": "sop_sla_snapshot",
+  "initial_state": "stale",
+  "states": [
+    {
+      "key": "stale",
+      "label": "待刷新"
+    },
+    {
+      "key": "refreshing",
+      "label": "刷新中"
+    },
+    {
+      "key": "fresh",
+      "label": "已刷新"
+    },
+    {
+      "key": "refresh_failed",
+      "label": "刷新失败"
+    }
+  ],
+  "terminal_states": [],
+  "validators": [],
+  "transitions": [
+    {
+      "state": "fresh",
+      "action": "invalidate",
+      "to_state": "stale",
+      "target_states": [],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": true,
+      "editable_fields": [],
+      "description": "新数据写入后标记为待刷新"
+    },
+    {
+      "state": "refresh_failed",
+      "action": "begin_refresh",
+      "to_state": "refreshing",
+      "target_states": [],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": true,
+      "editable_fields": [],
+      "description": "失败后重试刷新"
+    },
+    {
+      "state": "refreshing",
+      "action": "fail_refresh",
+      "to_state": "refresh_failed",
+      "target_states": [],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": true,
+      "editable_fields": [],
+      "description": "刷新失败"
+    },
+    {
+      "state": "refreshing",
+      "action": "finish_refresh",
+      "to_state": "fresh",
+      "target_states": [],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": true,
+      "editable_fields": [],
+      "description": "刷新成功，记录 as_of"
+    },
+    {
+      "state": "stale",
+      "action": "begin_refresh",
+      "to_state": "refreshing",
+      "target_states": [],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": true,
+      "editable_fields": [],
+      "description": "调度器开始刷新物化视图"
+    }
+  ],
+  "_comment": "自动生成，请勿手工编辑；修改 machines.py 后运行 scripts/export_fixtures.py"
+}

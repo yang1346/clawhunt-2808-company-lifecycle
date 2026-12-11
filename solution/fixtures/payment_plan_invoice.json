@@ -1,0 +1,73 @@
+{
+  "name": "payment_plan_invoice",
+  "initial_state": "not_invoiced",
+  "states": [
+    {
+      "key": "not_invoiced",
+      "label": "未开票"
+    },
+    {
+      "key": "applied",
+      "label": "已申请开票"
+    },
+    {
+      "key": "invoiced",
+      "label": "已开票"
+    },
+    {
+      "key": "red_reversed",
+      "label": "已红冲"
+    }
+  ],
+  "terminal_states": [],
+  "validators": [
+    "issue"
+  ],
+  "transitions": [
+    {
+      "state": "applied",
+      "action": "issue",
+      "to_state": "invoiced",
+      "target_states": [],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "开具发票：invoice_no 为 8 或 20 位数字，invoice_date 不晚于今天"
+    },
+    {
+      "state": "invoiced",
+      "action": "red_reverse",
+      "to_state": "red_reversed",
+      "target_states": [],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "红冲已开具的发票"
+    },
+    {
+      "state": "not_invoiced",
+      "action": "apply",
+      "to_state": "applied",
+      "target_states": [],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "申请开票"
+    },
+    {
+      "state": "red_reversed",
+      "action": "apply",
+      "to_state": "applied",
+      "target_states": [],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "红冲后可再次申请开票"
+    }
+  ],
+  "_comment": "自动生成，请勿手工编辑；修改 machines.py 后运行 scripts/export_fixtures.py"
+}

@@ -1,0 +1,209 @@
+{
+  "name": "sop_improvement_proposal",
+  "initial_state": "draft",
+  "states": [
+    {
+      "key": "draft",
+      "label": "草稿"
+    },
+    {
+      "key": "submitted",
+      "label": "已提交"
+    },
+    {
+      "key": "in_review",
+      "label": "评审中"
+    },
+    {
+      "key": "accepted",
+      "label": "已采纳"
+    },
+    {
+      "key": "rejected",
+      "label": "已否决"
+    },
+    {
+      "key": "needs_revision",
+      "label": "需修改"
+    },
+    {
+      "key": "scheduled",
+      "label": "已排期"
+    },
+    {
+      "key": "released",
+      "label": "已发布"
+    },
+    {
+      "key": "withdrawn",
+      "label": "已撤回"
+    }
+  ],
+  "terminal_states": [
+    "rejected",
+    "released",
+    "withdrawn"
+  ],
+  "validators": [
+    "schedule"
+  ],
+  "transitions": [
+    {
+      "state": "accepted",
+      "action": "schedule",
+      "to_state": "scheduled",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "sop_owner"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "绑定目标版本号并排期（target_version_no 必填）"
+    },
+    {
+      "state": "draft",
+      "action": "submit",
+      "to_state": "submitted",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "sop_owner",
+        "submitter"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [
+        "body",
+        "estimate_fen",
+        "priority",
+        "template_id",
+        "title"
+      ],
+      "description": "提交人把草稿提交评审"
+    },
+    {
+      "state": "draft",
+      "action": "withdraw",
+      "to_state": "withdrawn",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "sop_owner",
+        "submitter"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "提交人撤回草稿"
+    },
+    {
+      "state": "in_review",
+      "action": "accept",
+      "to_state": "accepted",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "sop_owner"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "SOP 负责人采纳"
+    },
+    {
+      "state": "in_review",
+      "action": "needs_revision",
+      "to_state": "needs_revision",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "sop_owner"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "SOP 负责人退回修改"
+    },
+    {
+      "state": "in_review",
+      "action": "reject",
+      "to_state": "rejected",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "sop_owner"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "SOP 负责人否决（终态）"
+    },
+    {
+      "state": "needs_revision",
+      "action": "resubmit",
+      "to_state": "submitted",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "sop_owner",
+        "submitter"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [
+        "body",
+        "estimate_fen",
+        "priority",
+        "template_id",
+        "title"
+      ],
+      "description": "按评审意见修改后重新提交"
+    },
+    {
+      "state": "scheduled",
+      "action": "release",
+      "to_state": "released",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "sop_owner"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "目标版本发布后置位（终态）"
+    },
+    {
+      "state": "submitted",
+      "action": "start_review",
+      "to_state": "in_review",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "sop_owner"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "SOP 负责人开始评审"
+    },
+    {
+      "state": "submitted",
+      "action": "withdraw",
+      "to_state": "withdrawn",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "sop_owner",
+        "submitter"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "提交人撤回（仅 submitted 可撤回）"
+    }
+  ],
+  "_comment": "自动生成，请勿手工编辑；修改 machines.py 后运行 scripts/export_fixtures.py"
+}

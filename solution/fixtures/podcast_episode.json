@@ -1,0 +1,225 @@
+{
+  "name": "podcast_episode",
+  "initial_state": "draft",
+  "states": [
+    {
+      "key": "draft",
+      "label": "草稿"
+    },
+    {
+      "key": "staff_review",
+      "label": "内部审核"
+    },
+    {
+      "key": "guest_confirming",
+      "label": "嘉宾确认中"
+    },
+    {
+      "key": "ready",
+      "label": "待发布"
+    },
+    {
+      "key": "scheduled",
+      "label": "定时发布"
+    },
+    {
+      "key": "published",
+      "label": "已发布"
+    },
+    {
+      "key": "unpublished",
+      "label": "已下线"
+    },
+    {
+      "key": "archived",
+      "label": "已归档"
+    }
+  ],
+  "terminal_states": [
+    "archived"
+  ],
+  "validators": [
+    "schedule"
+  ],
+  "transitions": [
+    {
+      "state": "draft",
+      "action": "submit",
+      "to_state": "staff_review",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "editor",
+        "producer"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [
+        "audio_url",
+        "guest_id",
+        "summary",
+        "title"
+      ],
+      "description": "提交内部审核"
+    },
+    {
+      "state": "guest_confirming",
+      "action": "guest_confirmed",
+      "to_state": "ready",
+      "target_states": [],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": true,
+      "editable_fields": [],
+      "description": "嘉宾确认（仅嘉宾确认任务内部触发，接口拒绝外部调用）"
+    },
+    {
+      "state": "guest_confirming",
+      "action": "guest_requested_changes",
+      "to_state": "draft",
+      "target_states": [],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": true,
+      "editable_fields": [
+        "audio_url",
+        "guest_id",
+        "summary",
+        "title"
+      ],
+      "description": "嘉宾要求修改（仅嘉宾确认任务内部触发，接口拒绝外部调用）"
+    },
+    {
+      "state": "published",
+      "action": "unpublish",
+      "to_state": "unpublished",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "producer"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "下线"
+    },
+    {
+      "state": "ready",
+      "action": "publish",
+      "to_state": "published",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "producer"
+      ],
+      "guards": [
+        "_gate_passed"
+      ],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "立即发布，需通过发布闸门"
+    },
+    {
+      "state": "ready",
+      "action": "schedule",
+      "to_state": "scheduled",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "producer"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "定时发布，需提供未来 scheduled_at"
+    },
+    {
+      "state": "scheduled",
+      "action": "cancel_schedule",
+      "to_state": "ready",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "producer"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "取消定时，回到待发布"
+    },
+    {
+      "state": "scheduled",
+      "action": "scheduled_publish",
+      "to_state": "published",
+      "target_states": [],
+      "required_roles": [],
+      "guards": [
+        "_gate_passed"
+      ],
+      "internal_only": true,
+      "editable_fields": [],
+      "description": "定时任务到点发布（内部触发，需通过闸门）"
+    },
+    {
+      "state": "staff_review",
+      "action": "approve",
+      "to_state": "guest_confirming",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "editor",
+        "producer"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "内部审核通过，进入嘉宾确认"
+    },
+    {
+      "state": "staff_review",
+      "action": "reject",
+      "to_state": "draft",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "editor",
+        "producer"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "内部审核驳回回草稿"
+    },
+    {
+      "state": "unpublished",
+      "action": "archive",
+      "to_state": "archived",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "producer"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "归档（终态）"
+    },
+    {
+      "state": "unpublished",
+      "action": "republish",
+      "to_state": "published",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "producer"
+      ],
+      "guards": [
+        "_gate_passed"
+      ],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "重新发布（需重新通过授权闸门）"
+    }
+  ],
+  "_comment": "自动生成，请勿手工编辑；修改 machines.py 后运行 scripts/export_fixtures.py"
+}

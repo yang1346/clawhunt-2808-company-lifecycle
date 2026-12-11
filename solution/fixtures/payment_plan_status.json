@@ -1,0 +1,150 @@
+{
+  "name": "payment_plan_status",
+  "initial_state": "pending",
+  "states": [
+    {
+      "key": "pending",
+      "label": "未到期"
+    },
+    {
+      "key": "due",
+      "label": "已到期未收"
+    },
+    {
+      "key": "partial",
+      "label": "部分回款"
+    },
+    {
+      "key": "overdue",
+      "label": "逾期"
+    },
+    {
+      "key": "paid",
+      "label": "已结清"
+    },
+    {
+      "key": "written_off",
+      "label": "已核销"
+    }
+  ],
+  "terminal_states": [
+    "written_off"
+  ],
+  "validators": [
+    "write_off"
+  ],
+  "transitions": [
+    {
+      "state": "due",
+      "action": "rederive",
+      "to_state": "due",
+      "target_states": [
+        "due",
+        "overdue",
+        "paid",
+        "partial",
+        "pending"
+      ],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": true,
+      "editable_fields": [
+        "amount_due_fen",
+        "due_date",
+        "received_fen"
+      ],
+      "description": "由 derive_payment_status 重新派生（内部调用）"
+    },
+    {
+      "state": "overdue",
+      "action": "rederive",
+      "to_state": "overdue",
+      "target_states": [
+        "due",
+        "overdue",
+        "paid",
+        "partial",
+        "pending"
+      ],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": true,
+      "editable_fields": [
+        "amount_due_fen",
+        "due_date",
+        "received_fen"
+      ],
+      "description": "由 derive_payment_status 重新派生（内部调用）"
+    },
+    {
+      "state": "overdue",
+      "action": "write_off",
+      "to_state": "written_off",
+      "target_states": [],
+      "required_roles": [
+        "admin",
+        "finance"
+      ],
+      "guards": [],
+      "internal_only": false,
+      "editable_fields": [],
+      "description": "核销：仅允许 overdue；权限码 crm.payment.write_off"
+    },
+    {
+      "state": "paid",
+      "action": "rederive",
+      "to_state": "paid",
+      "target_states": [
+        "paid"
+      ],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": true,
+      "editable_fields": [],
+      "description": "已结清后继续派生（幂等，状态不变）"
+    },
+    {
+      "state": "partial",
+      "action": "rederive",
+      "to_state": "partial",
+      "target_states": [
+        "due",
+        "overdue",
+        "paid",
+        "partial",
+        "pending"
+      ],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": true,
+      "editable_fields": [
+        "amount_due_fen",
+        "due_date",
+        "received_fen"
+      ],
+      "description": "由 derive_payment_status 重新派生（内部调用）"
+    },
+    {
+      "state": "pending",
+      "action": "rederive",
+      "to_state": "pending",
+      "target_states": [
+        "due",
+        "overdue",
+        "paid",
+        "partial",
+        "pending"
+      ],
+      "required_roles": [],
+      "guards": [],
+      "internal_only": true,
+      "editable_fields": [
+        "amount_due_fen",
+        "due_date",
+        "received_fen"
+      ],
+      "description": "由 derive_payment_status 重新派生（内部调用）"
+    }
+  ],
+  "_comment": "自动生成，请勿手工编辑；修改 machines.py 后运行 scripts/export_fixtures.py"
+}
